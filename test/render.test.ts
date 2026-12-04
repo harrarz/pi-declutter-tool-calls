@@ -47,6 +47,16 @@ test('host renders one row and a mouse click expands only the clicked call', () 
   assert.match(body(a),/found *\n/); assert.ok(body(a).includes(args.command)); assert.ok(!body(b).includes('found'));
   a.setExpanded(false); assert.ok(!body(a).includes('found'));
 });
+test('expansion wraps the entire Bash command above verbose output', () => {
+  const command = 'echo ' + 'x'.repeat(160) + ' END_OF_COMMAND';
+  const row = call('bash', {command}); done(row, 'output line\n'.repeat(80));
+  row.setExpanded(true);
+  const lines = row.render(32).map(s => clean(s).trimEnd());
+  const start = lines.indexOf('Command'), end = lines.indexOf('Output');
+  assert.ok(start >= 0 && end > start);
+  assert.equal(lines.slice(start + 1, end).join('').replace(/\s/g,''), command.replace(/\s/g,''));
+  assert.ok(lines.every(s => visibleWidth(s) <= 32));
+});
 test('shell summaries never split quoted pipes, escapes or shell alternatives', () => {
   assert.deepEqual(bashPreview("rg 'a|b' x | sort -u").stages,["rg 'a|b' x",'sort -u']);
   for(const command of ['echo a \\| b','false || true','echo $(ls | sort)']) assert.deepEqual(bashPreview(command).stages,[]);

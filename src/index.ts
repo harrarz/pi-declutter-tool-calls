@@ -57,12 +57,15 @@ export function renderer(name: string): ToolRenderers {
       if (!expanded) return empty;
       if (diff && !ctx.isError) return { render: width => diffRows(diff, width, theme), invalidate() {} };
       const blocks: string[] = [];
+      if (name === 'bash') {
+        const cmd = clean(str(args.command));
+        blocks.push(`${theme.fg('dim', 'Command' + (typeof args.timeout === 'number' ? ` · timeout ${args.timeout}s` : ''))}\n${cmd}`);
+      }
       if (output) blocks.push(`${theme.fg('dim', 'Output')}\n${output}`);
       if (name === 'bash') {
         const cmd = clean(str(args.command));
         const stages = bashPreview(cmd).stages;
         if (stages.length) blocks.push(`${theme.fg('dim', 'Pipeline')}\n${stages.map((s,i) => (i ? '| ' : '') + s).join('\n')}`);
-        blocks.push(`${theme.fg('dim', 'Command' + (typeof args.timeout === 'number' ? ` · timeout ${args.timeout}s` : ''))}\n${cmd}`);
       } else blocks.push(`${theme.fg('dim', 'Arguments')}\n${clean(JSON.stringify(args, null, 2))}`);
       return new Text(blocks.join('\n\n'), 0, 0);
     },
