@@ -1,6 +1,6 @@
 {
   "name": "@harrarz/pi-declutter-tool-calls",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "One row per tool call. Expand for the details.",
   "keywords": [
